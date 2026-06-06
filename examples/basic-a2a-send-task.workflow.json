@@ -1,0 +1,135 @@
+{
+  "name": "Basic A2A Send Task Example",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "agent-url",
+              "name": "agentUrl",
+              "value": "https://your-a2a-agent.example.com",
+              "type": "string"
+            },
+            {
+              "id": "prompt",
+              "name": "prompt",
+              "value": "Summarize the latest order notes and return next actions.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "prepare-input",
+      "name": "Prepare A2A Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "discoverAgent",
+        "agentUrl": "={{ $json.agentUrl }}"
+      },
+      "id": "discover-agent",
+      "name": "Discover Agent",
+      "type": "n8n-nodes-agent2agent.agent2agent",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        -120
+      ],
+      "credentials": {
+        "a2aApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "A2A credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendTask",
+        "agentUrl": "={{ $('Prepare A2A Input').item.json.agentUrl }}",
+        "messageParts": {
+          "part": [
+            {
+              "partType": "text",
+              "textContent": "={{ $('Prepare A2A Input').item.json.prompt }}"
+            }
+          ]
+        },
+        "waitForCompletion": true,
+        "timeoutSeconds": 60,
+        "pollingIntervalSeconds": 5,
+        "metadata": "{}"
+      },
+      "id": "send-task",
+      "name": "Send A2A Task",
+      "type": "n8n-nodes-agent2agent.agent2agent",
+      "typeVersion": 1,
+      "position": [
+        60,
+        0
+      ],
+      "credentials": {
+        "a2aApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "A2A credential"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare A2A Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare A2A Input": {
+      "main": [
+        [
+          {
+            "node": "Discover Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send A2A Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-06-06T00:00:00.000Z",
+  "versionId": "00000000-0000-0000-0000-000000000000"
+}

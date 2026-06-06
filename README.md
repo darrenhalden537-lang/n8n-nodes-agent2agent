@@ -76,6 +76,24 @@ This node allows you to integrate external AI agents into your n8n workflows usi
 5.  **(`If Wait=false`) Poll/Check Status:** If you didn't wait, you might use `Get Task` in a loop (with a Wait node) or a separate workflow to check the task status until it's final, using the `Task ID` returned by `Send Task`.
 6.  **Process Results:** Once the task is complete (either via `Send Task (Wait=true)` or `Get Task`), access the agent's response from the node's output. The `artifacts` will be parsed into usable data (JSON, text, binary) for use in subsequent n8n nodes (e.g., update a database, send a notification, call another API).
 
+### Importable example workflow
+
+An importable starter workflow is available at [`examples/basic-a2a-send-task.workflow.json`](examples/basic-a2a-send-task.workflow.json). It shows how to:
+
+1. start from a Manual Trigger;
+2. prepare an `agentUrl` and prompt with a Set node;
+3. optionally call `Discover Agent` to fetch the agent card;
+4. call `Send Task` with one text message part and `Wait for Completion` enabled.
+
+To use it:
+
+1. import the JSON file in n8n using **Workflows → Import from File**;
+2. replace `https://your-a2a-agent.example.com` with your A2A agent base URL;
+3. replace the placeholder `A2A credential` on the Agent2Agent nodes with the credential required by your agent;
+4. run the workflow manually, then inspect the `Send A2A Task` output for the returned task, status, and parsed artifacts.
+
+Keep `Wait for Completion` disabled for long-running agents if you prefer to poll later with the `Get Task` operation.
+
 **Important Considerations:**
 
 - **Agent Capabilities:** Not all A2A agents are equal. Always check the specific agent's documentation or Agent Card (`Discover Agent` operation) to understand:
